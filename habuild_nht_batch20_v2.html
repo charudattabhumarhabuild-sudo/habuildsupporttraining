@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habuild NHT — Batch 20 Schedule</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+/* ── Habuild Design Tokens ── */
+:root {
+  /* Brand colors matching Habit.yoga teal-blue palette */
+  --habuild-teal: #50B1AC;
+  --habuild-blue: #0FA2E9;
+  --habuild-navy: #0d3349;
+  --habuild-navy-mid: #154060;
+  --habuild-navy-light: #1e5280;
+  --habuild-navy-pale: #e8f0f7;
+  --habuild-teal-light: #e4f4fb;
+
+  --bg: #f8fafb;
+  --surface: #ffffff;
+  --text: #1a2b3c;
+  --text-muted: #4a6070;
+  --border: rgba(13, 51, 73, 0.1);
+
+  /* Session card palettes */
+  --topic-bg: #e8f4fa;
+  --topic-border: #a8d4e8;
+  --topic-accent: #0FA2E9;
+
+  --break-bg: #fff8f0;
+  --break-border: #ffd8b0;
+  --break-accent: #c96a00;
+
+  --activity-bg: #e8f8f0;
+  --activity-border: #88d4a8;
+  --activity-accent: #1a8c50;
+
+  --day-header-bg: linear-gradient(135deg, #50B1AC 0%, #0FA2E9 100%);
+  --day-off-bg: #f5f8fa;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 8px rgba(13,51,73,0.08), 0 8px 24px rgba(13,51,73,0.05);
+  --shadow-hover: 0 4px 16px rgba(13,51,73,0.12), 0 16px 40px rgba(13,51,73,0.08);
+
+  --nav-height: 56px;
+  --header-height: 60px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 160px);
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+.site-header {
+  background: linear-gradient(135deg, #50B1AC 0%, #0FA2E9 100%);
+  color: #fff;
+  padding: 0 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  height: 60px;
+  box-shadow: 0 4px 20px rgba(15, 162, 233, 0.3);
+  display: flex;
+  align-items: center;
+}
+
+.header-inner {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.header-logo {
+  height: 38px;
+  width: auto;
+  /* Logo is dark navy on white — invert to show on dark bg */
+  filter: brightness(0) invert(1);
+  flex-shrink: 0;
+}
+
+.header-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255,255,255,0.25);
+}
+
+.header-text h1 {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.header-text p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.72);
+  font-weight: 400;
+}
+
+.header-batch-badge {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.header-stats {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.stat-pill {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.stat-pill strong {
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ── Sticky day nav ── */
+.day-nav {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 150;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(13,51,73,0.05);
+}
+
+/* ── Hero Banner ── */
+.hero-banner {
+  background: linear-gradient(135deg, #50B1AC 0%, #0FA2E9 100%);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: #fff;
+}
+
+.hero-inner {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hero-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.hero-subtitle {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.9);
+  font-weight: 400;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.hero-stat {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 999px;
+  padding: 0.5rem 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.hero-stat strong {
+  font-weight: 700;
+}
+
+.day-nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c0d4e4 transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.day-nav-inner::-webkit-scrollbar { height: 3px; }
+.day-nav-inner::-webkit-scrollbar-thumb { background: #b0cce0; border-radius: 4px; }
+
+.day-nav-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.day-nav-link:hover {
+  background: var(--habuild-navy-pale);
+  color: var(--habuild-navy);
+}
+
+.day-nav-link.is-active {
+  background: linear-gradient(135deg, #50B1AC 0%, #0FA2E9 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(15, 162, 233, 0.3);
+}
+
+.day-nav-link.is-day-off { opacity: 0.65; }
+
+/* ── Main ── */
+.main-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+/* ── Day accordion ── */
+.day-section {
+  margin-bottom: 0.9rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.day-section.is-day-off .day-header {
+  background: var(--day-off-bg);
+}
+
+.day-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  background: linear-gradient(135deg, #e8f4fa 0%, #d6eefa 100%);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: filter 0.15s;
+}
+
+.day-header:hover { filter: brightness(0.97); }
+
+.day-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.day-number-badge {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, #50B1AC 0%, #0FA2E9 100%);
+  color: #fff;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgba(15, 162, 233, 0.3);
+}
+
+.day-header-text {}
+
+.day-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0d3349;
+  line-height: 1.2;
+}
+
+.day-weekday {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.day-topic {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0FA2E9;
+  margin-top: 0.1rem;
+  line-height: 1.3;
+}
+
+.day-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.day-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.progress-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  min-width: 90px;
+}
+
+.progress-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.progress-bar {
+  width: 90px;
+  height: 5px;
+  background: rgba(11,46,74,0.15);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #50B1AC 0%, #0FA2E9 100%);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.chevron {
+  font-size: 0.65rem;
+  color: var(--habuild-navy);
+  opacity: 0.6;
+  transition: transform 0.25s ease;
+}
+
+.day-section.is-open .chevron { transform: rotate(180deg); }
+
+.day-body {
+  display: none;
+  padding: 0.75rem 1rem 1.25rem;
+  background: var(--surface);
+}
+
+.day-section.is-open .day-body { display: block; }
+
+/* ── Session cards ── */
+.sessions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 0.7rem;
+}
+
+.session-card {
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.1rem;
+  border: 1px solid;
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative;
+}
+
+.session-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.session-card--topic {
+  background: var(--topic-bg);
+  border-color: var(--topic-border);
+}
+
+.session-card--break {
+  background: var(--break-bg);
+  border-color: var(--break-border);
+}
+
+.session-card--activity {
+  background: var(--activity-bg);
+  border-color: var(--activity-border);
+}
+
+.session-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.01em;
+}
+
+.session-type-icon { font-size: 0.85rem; line-height: 1; }
+
+.session-agenda {
+  margin: 0 0 0.45rem;
+  font-size: 0.97rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.session-brief {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+
+.session-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #0d3349;
+  background: rgba(255,255,255,0.8);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  margin-bottom: 0.5rem;
+  border: 1px solid rgba(13,51,73,0.1);
+}
+
+.session-note {
+  font-size: 0.73rem;
+  font-style: italic;
+  color: var(--break-accent);
+  margin-bottom: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  background: rgba(255,255,255,0.7);
+  border-radius: 6px;
+  border-left: 3px solid var(--break-accent);
+}
+
+.session-materials {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed rgba(11,46,74,0.15);
+}
+
+.materials-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.materials-text {
+  font-size: 0.82rem;
+  color: var(--text);
+  white-space: pre-wrap;
+  margin: 0 0 0.45rem;
+}
+
+.link-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.link-chip:hover { transform: scale(1.03); }
+
+.link-chip--url, .link-chip--canva, .link-chip--forms {
+  background: #e8f4fa;
+  color: #0d3349;
+  border: 1px solid #a8d4e8;
+}
+.link-chip--url:hover, .link-chip--canva:hover, .link-chip--forms:hover { background: #d6eefa; }
+
+.link-chip--drive {
+  background: #e8f8f0;
+  color: #1a5c38;
+  border: 1px solid #88d4a8;
+}
+.link-chip--drive:hover { background: #d4f0e0; }
+
+/* Day off card */
+.day-off-card {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  background: #f5f8fa;
+  border-radius: var(--radius-sm);
+  border: 1px dashed rgba(13,51,73,0.15);
+}
+
+.day-off-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.day-off-card h3 { margin: 0 0 0.3rem; font-size: 1.2rem; color: var(--habuild-navy); }
+.day-off-card p { margin: 0; color: var(--text-muted); font-size: 0.88rem; }
+
+/* ── Footer ── */
+.site-footer {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  background: linear-gradient(135deg, #50B1AC 0%, #0FA2E9 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: #fff;
+}
+
+.footer-logo {
+  height: 28px;
+  filter: brightness(0) invert(1);
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  :root { --header-height: 70px; }
+  .header-inner { flex-wrap: wrap; gap: 0.75rem; }
+  .header-stats { display: none; }
+  .day-header { flex-wrap: wrap; }
+  .progress-wrap { display: none; }
+  .sessions-grid { grid-template-columns: 1fr; }
+  .header-text h1 { font-size: 0.95rem; }
+}
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <img class="header-logo" src="https://habuildassets.s3.ap-south-1.amazonaws.com/habuild_logo_white.png" alt="Habuild" />
+        <div class="header-divider"></div>
+        <div class="header-text">
+          <h1>New Hire Training</h1>
+          <p>Batch 20 · 12-Day Schedule · Sessions, Owners &amp; Materials</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+        <span class="header-batch-badge">Batch 20</span>
+        <div class="header-stats" id="header-stats" aria-live="polite"></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-banner">
+    <div class="hero-inner">
+      <h2 class="hero-title">New Hire Training</h2>
+      <p class="hero-subtitle">Batch 20 — 12-Day Comprehensive Program</p>
+      <div class="hero-stats" id="hero-stats"></div>
+    </div>
+  </section>
+
+  <nav class="day-nav" id="day-nav" aria-label="Jump to training day">
+    <div class="day-nav-inner" id="day-nav-links"></div>
+  </nav>
+
+  <main class="main-content" id="schedule-root"></main>
+
+  <footer class="site-footer">
+    <img class="footer-logo" src="https://habuildassets.s3.ap-south-1.amazonaws.com/habuild_logo_white.png" alt="Habuild" />
+    <span>Habuild New Hire Training (NHT) · Batch 20 · Internal use only</span>
+  </footer>
+
+  <script>
+  // ── Schedule Data ──
+  const TRAINING_SCHEDULE = {
+    title: "Habuild New Hire Training",
+    batch: 20,
+    subtitle: "Batch 20 Training Schedule — 12 Days + Day Off",
+    days: [
+      {dayNumber:1,weekday:"Monday",label:"Day 1 — Monday",topic:"Introduction to Habuild & Its Basics",sessions:[{time:"9:15 am - 9:40 am",agenda:"Welcome & Hamper Distribution",brief:"Welcome kits distribution - note pads, pens, & Attendance",owner:"HR Team (Ashwini)",materials:"Habuild_HR Induction\tRule & Regulations Communication prior, 14 days Free Yoga Challenge joining and followup....., Welcome Video by Saurabh Sir(5 mins)"},{time:"9:40 am - 10:30 am",agenda:"HR Head",brief:"Cover HR policies, VISION MISSION statement, login/logout, campus rules, YOGA session mandat, leave process, dress code, meal guidelines, and culture basics. Closes with Saurabh Sir's intro video",owner:"Rumani Zore",materials:""},{time:"10:30 – 10:45 am",agenda:"Trainer Introduction",brief:"HR sets the context and introduces the trainer, followed by introductions from Charudatta and Dipti.",owner:"Charudatta and Dipti",materials:""},{time:"10:45 am - 11:00 am",agenda:"Break",brief:"",owner:"",materials:""},{time:"11:00 am - 12:00 pm",agenda:"Intro Energizer",brief:"Name & a Move:\nEach intern introduces themselves by saying their name and sharing One Interest area about themselves (e.g., likes, strengths, interests). The next trainee repeats the name and move together for all the previous participants.\nHelps everyone learn each other's names quickly in a fun way while introducing a physical memory technique that improves recall and engagement.",owner:"",materials:""},{time:"12:00 pm - 1:00 pm",agenda:"Habuild Story",brief:"• Habuild Story & Journey\n• Achievements & Milestones\n• Our Agenda & Empathy-Driven Approach\n• Habuild Basics & Core Values",owner:"Charudatta",materials:""},{time:"1:00 pm - 1:45 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"1:45 pm - 2:00 pm",agenda:"Know the Growth Story",brief:"A team member shares their journey, making interns feel welcomed and inspired by the growth possibilities at Habuild.",owner:"Best Performer",materials:""},{time:"2:15 pm - 3:00 pm",agenda:"Understanding Habuild — Workflow (Depts)",brief:"Overview of various Depts and their workflow - including base of product Yoga Everyday, Strong Everyday & product overview",owner:"Charudatta",materials:"https://canva.link/nw6weqcbvt5ib8c"},{time:"3:00 pm - 4:00 pm",agenda:"Support Lead Interaction",brief:"Work Expectations & Gratitude\nA session by the Communication Lead on work expectations, journey, stories, followed by an engaging activity.",owner:"Komal Tiwari",materials:""},{time:"4:00 pm - 4:15 pm",agenda:"Energizer",brief:"The Comfort Spectrum\nTrainer reads statements. eg. \"I am a morning person.\" \"I have worked in a customer support role before.\" \"I feel nervous about what the next few weeks will look like.\"\nInterns physically move to agree or disagree side of room silently.\nLearning/Outcome: Normalises nervousness. Interns realise they are not alone in how they feel.",owner:"",materials:"Time Capsule Letter\nOn Day 1, each intern writes a personal letter to themselves — what they hope to learn, what they are nervous about, and who they want to be by the end of training. The letter is sealed in an envelope with their name and stored safely by the trainer.\nLearning / Outcome: Sets personal intention from Day 1 — interns enter training with purpose, not just presence"},{time:"4:00 pm - 4:15 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"4:15 pm - 4:45 pm",agenda:"Recap, Q&A",brief:"Revision throughout, Doubt clearance followed by Process Knowledge Test (PKT)",owner:"Dipti",materials:""},{time:"4:45 pm - 5:15 pm",agenda:"Task",brief:"• Yoga Registration – Free Challenge onboarding (Live together with everyone)\n• Download free member app and explore it (Referral view)",owner:"Dipti",materials:""},{time:"5:15 pm - 5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:2,weekday:"Tuesday",label:"Day 2 — Tuesday",topic:"Member Journey",sessions:[{time:"9:30 am - 10:00 am",agenda:"Start of the Day",brief:"Day 1 feedback\n• Icebreaker: What they know about Habuild\n• Yoga Challenge follow-up\n• Ask them registration processes",owner:"Charudatta",materials:""},{time:"10:00 am - 10:30 am",agenda:"PKT 1 and Review",brief:"Test on Basics of Product + Test review",owner:"Dipti",materials:"Basics Of Product\thttps://forms.gle/pVgaQaGwBePNnFo96"},{time:"10:30 am - 11:00 am",agenda:"Challenge Info",brief:"Member Journey Overview\n• Free Rolling Challenge & 21-Day Challenge\n• Challenge Structure, Eligibility & IDs",owner:"Charudatta",materials:""},{time:"11:00 am - 11:45 am",agenda:"APP",brief:"Paid Member App Overview & Live Demo\n• Features Walkthrough",owner:"Charudatta",materials:"https://canva.link/lxb3rmlq99139ve"},{time:"11:45 am - 12:00 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"12:00 pm - 12:45 pm",agenda:"Referral",brief:"Referral Feature (Free/Paid)\n• Referral Scenarios & Case Studies",owner:"Charudatta",materials:""},{time:"12:45 pm - 1:00 pm",agenda:"Q&A",brief:"• PPT Review, explore & Self-Learning\n• Q&A Session",owner:"Charudatta",materials:""},{time:"1:00 pm - 1:45 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"1:45 pm - 2:10 pm",agenda:"PKT / Review",brief:"PKT + Test review",owner:"Dipti",materials:""},{time:"2:10 pm - 2:25 pm",agenda:"Intro of Support Lead",brief:"Introduction of Krishna G.",owner:"Krishna",materials:""},{time:"2:25 pm - 2:40 pm",agenda:"Co-founder Video",brief:"• Welcome Video by Co-founder Trishla Bothra",owner:"",materials:""},{time:"2:40 pm - 3:00 pm",agenda:"Yoga Break",brief:"• Breathing Yoga Session for Calmness & Refreshment",owner:"",materials:""},{time:"3:00 pm - 4:00 pm",agenda:"Intro to CRM",brief:"• CRM Introduction & Importance\n• CRM Features Overview\n• Chat Section",owner:"Charudatta",materials:""},{time:"4:00 pm - 4:15 pm",agenda:"Break",brief:"",owner:"",materials:"CRM : https://canva.link/ee1k3qm67tx9k7u"},{time:"4:45 pm - 5:15 pm",agenda:"Energizer",brief:"Interns stand in a queue. An action is passed from one person to the next through gestures only, with each participant imitating what they observe.",owner:"",materials:"Find the Leader\nInterns stand in a circle while one person waits outside. A secret leader is chosen who performs changing actions, and everyone follows. The person outside returns and gets 3 chances to identify the leader.\nLearning: Builds observation skills, focus, adaptability, and team coordination."},{time:"5:15 pm - 5:30 pm",agenda:"ID's Creation & Session Closer",brief:"• Habuild Work ID Creation\n• Dashboard/App Access & Exploration Task\n• App FAQs Overview",owner:"Dipti",materials:""},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:3,weekday:"Wednesday",label:"Day 3 — Wednesday",topic:"Introduction to CRM + Soft Skills (Module 1)",sessions:[{time:"9:30 am - 9:45 am",agenda:"Start of the Day",brief:"• Welcome & Feedback Check-in\n• Casual Interaction\n• Yoga Follow-up",owner:"Charudatta",materials:""},{time:"9:45 am - 10:00 am",agenda:"Activity",brief:"Mix Move Form\n\nInterns form groups based on numbers called out by the trainer. The final group becomes their activity team.",owner:"Charudatta",materials:""},{time:"10:00 am - 10:30 am",agenda:"Recap",brief:"Detailed Recap\n• App\n• Referral Recap\n• CRM (Chat section)",owner:"Charudatta",materials:"https://canva.link/ee1k3qm67tx9k7u"},{time:"10:30 am - 11:30 am",agenda:"CRM",brief:"CRM Resume\n• QR Section\n• Program Members",owner:"Charudatta",materials:""},{time:"11:30 am - 11:40 am",agenda:"Break",brief:"",owner:"",materials:""},{time:"11:25 am - 12:25 pm",agenda:"CRM",brief:"CRM\n• Program Members Section\n• Free Program Members Overview",owner:"Charudatta",materials:""},{time:"12:25 pm - 12:35 pm",agenda:"Intro of Department Lead",brief:"• Shift Leads Introduction.",owner:"Raj & Snehal",materials:""},{time:"12:35 pm - 12:45 pm",agenda:"Intro of Department Lead",brief:"• Department Lead Introduction (Non-WATI)",owner:"Harshalata",materials:""},{time:"12:45 pm - 1:00 pm",agenda:"General",brief:"General Talk - Q&A",owner:"",materials:""},{time:"1:00 pm - 1:45 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"1:45 pm - 3:30 pm",agenda:"Soft Skill — I",brief:"Soft Skills Module 1\n\nCommunicate with Care\nEmpathy",owner:"Charudatta",materials:"Activity: Complaint Upgrade\n\nTask: Rewrite a poorly written member response in 3 minutes to make it empathetic, clear, and professional. Compare responses as a group and create the best version together.\n\nOutcome: Learn how better tone and empathy improve communication, and build the habit of reviewing your own responses before sending."},{time:"3:30 pm - 4:00 pm",agenda:"Activity",brief:"Balloon Survival Challenge\nEach intern blows a balloon and ties it to their leg using a thread. Once the game starts, everyone tries to burst others' balloons while protecting their own. The last person with an unburst balloon wins 😄\nLearning: Builds energy, quick reflexes, strategy, observation skills, and fun interaction among interns.",owner:"",materials:""},{time:"4:00 pm - 4:15 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"4:15 pm - 4:40 pm",agenda:"Revision of CRM",brief:"CRM - Q&A",owner:"Dipti",materials:""},{time:"4:40 pm - 4:50 pm",agenda:"Leads Intro",brief:"Intro of Data Management Lead",owner:"Pallavi",materials:"https://forms.gle/9NVYPWqoAQUf3MEG7"},{time:"4:50 pm - 5:15 pm",agenda:"PKT / Review",brief:"PKT CRM + review for doubts clearing",owner:"Dipti",materials:""},{time:"5:15 pm - 5:30 pm",agenda:"Activity with Team",brief:"Fun dance activity with evening team members",owner:"Evening Team",materials:""},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:4,weekday:"Thursday",label:"Day 4 — Thursday",topic:"Introduction to Payments",sessions:[{time:"9:30 am - 9:45 am",agenda:"Mentor Assignment",brief:"Morning Mentor assignment — introduction and interaction of intern ↔ mentor",owner:"OJT Leads",materials:""},{time:"9:45 am - 10:00 am",agenda:"Start of Classroom Training",brief:"Casual Interaction\n• Yoga Follow-up\n• Task Review",owner:"Charudatta",materials:""},{time:"10:00 am - 10:15 am",agenda:"Recap with Q&A",brief:"CRM Recap\nKey Concepts\nQ&A",owner:"Charudatta",materials:""},{time:"10:15 am - 11:15 am",agenda:"Payments",brief:"Payment Flow Overview\n• Live Payment Demo\n• INR Payment Process\n• Post-Payment Journey",owner:"Charudatta",materials:"PAYMENT : https://canva.link/a9f9wb5oiuyk2m0"},{time:"11:15 am - 11:30 am",agenda:"Break",brief:"",owner:"",materials:""},{time:"11:30 am - 12:30 pm",agenda:"Payments",brief:"Resume Payment\nInternational Payment Demo\nComplete Payment - QR",owner:"Charudatta",materials:"https://canva.link/gwk2e7y5p48kt0a"},{time:"12:30 pm - 1:00 pm",agenda:"Q&A",brief:"Q&A",owner:"Charudatta",materials:""},{time:"1:00 pm - 1:45 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"1:45 pm - 2:00 pm",agenda:"Founders Video",brief:"Introduction Video of Anshul Sir",owner:"Anshul Sir",materials:"https://drive.google.com/drive/folders/1J2GEHw3gTHLMzc3PRjGSsSbTim2XtW4I?usp=sharing"},{time:"2:00 pm - 2:45 pm",agenda:"Payment",brief:"• Entire Payment Process Walkthrough\n• Payment Forms Live Demo",owner:"",materials:""},{time:"2:45 pm - 3:10 pm",agenda:"Payment Scenarios",brief:"• Payment Screenshot Identification (Razorpay, UPI, QR Code & Bank Transfer)\n• Payment Verification & Handling Process",owner:"",materials:""},{time:"3:10 pm - 3:15 pm",agenda:"Quick Stretches",brief:"",owner:"",materials:""},{time:"3:15 pm - 3:45 pm",agenda:"Payment Scenarios",brief:"• Complex Payment Scenarios\n• Payment QR & Response Handling\n• Scenario-Based Chat Practice",owner:"",materials:""},{time:"4:00 pm - 4:15 pm",agenda:"Leads Interaction",brief:"Introduction of Payment Lead",owner:"Ritesh / Harshlata",materials:""},{time:"4:00 pm - 4:15 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"4:15 pm - 4:50 pm",agenda:"Energizer",brief:"Activity: Reach Beyond the Line\n\nTask: In teams of 5–6, one member places a bottle as far beyond the line as possible while teammates support them without letting them touch the floor.",owner:"Dipti",materials:"Payment & Related QR Test https://forms.gle/AjzYzuSR13gY1A5a9\thttps://canva.link/gwk2e7y5p48kt0a"},{time:"1:45 pm - 2:45 pm",agenda:"Activity",brief:"Speak & Share Activity\nInterns work in groups on assigned topics, prepare key points individually, then reshuffle into new groups to present and exchange insights — ensuring everyone speaks and listens.\nOutcome/Learning: Builds confidence and clear communication, Improves structured thinking and presentation",owner:"",materials:""},{time:"4:50 pm - 5:30 pm",agenda:"On Floor",brief:"• Workplace Tour\n• Mentor Introduction & Interaction\n• Payment-Related Query Discussion & Support\n• Fun Activity with Evening Team",owner:"OJT Leads",materials:""},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:5,weekday:"Friday",label:"Day 5 — Friday",topic:"Payments Recap",sessions:[{time:"9:30 am - 10:15 am",agenda:"Sitting with Mentor",brief:"• Hands-on System\n• Team Stretching & Interaction",owner:"Mentors",materials:""},{time:"10:15 am - 11:15 am",agenda:"Payment Recap",brief:"• Payment Revision Session\n• Payment Scenarios\n• Payment Forms Overview & Depth Revision",owner:"Charudatta",materials:""},{time:"11:00 am - 11:40 am",agenda:"PKT & Review",brief:"Payment PKT + detail review for doubts clearing",owner:"Dipti",materials:""},{time:"11:40 am - 1:00 pm",agenda:"Activity",brief:"• Two Truths & One Lie – each intern shares 3 statements (2 truths + 1 lie) for team interaction and ice-breaking",owner:"Charudatta",materials:"https://canva.link/09rzpd9b27was5k"},{time:"1:00 pm - 2:00 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"2:00 pm - 2:40 pm",agenda:"General Chitchat",brief:"• Session Feedback & Understanding Review\n• Interns Interaction\n• Casual Chit-Chat & Engagement",owner:"Dipti",materials:"https://forms.gle/UdY2yBh497kZSJwy5"},{time:"2:40 pm - 3:10 pm",agenda:"Yoga Break",brief:"Yoga nidra - for better relaxation and stress relief",owner:"",materials:""},{time:"2:30 pm - 3:30 pm",agenda:"Learning Activity",brief:"Group Topic Presentation\nDivide interns into groups and assign one topic per group. Each group collaborates to prepare and present, ensuring every member contributes.\nOutcome/Learning: Builds teamwork, shared ownership, and confidence in collaborative communication.",owner:"",materials:""},{time:"3:10 pm - 3:25 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"3:25 pm - 5:20 pm",agenda:"On Floor",brief:"• Write 2–3 Payment & Referral Scenarios (with mentor guidance & solutions)\n• Hands-on Observation with Mentors (CRM, Referrals & Payment Handling)",owner:"OJT Leads",materials:""},{time:"5:20 pm - 5:30 pm",agenda:"Activity with Team",brief:"• Fun Dance Activity with Evening Team Members",owner:"Evening Team",materials:""},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:6,weekday:"Saturday",label:"Day 6 — Saturday",topic:"Comprehensive Recap – App, Referrals, CRM & Payments",sessions:[{time:"9:30 am - 10:10 am",agenda:"Sitting with Mentor",brief:"Sitting with Morning mentors for Hands-on observation",owner:"OJT Leads",materials:""},{time:"10:10 am - 11:30 am",agenda:"Revision of Basics & Challenge",brief:"• Member Journey Recap\n• Challenge Joining Process\n• Referral System Overview\n• App Walkthrough Recap",owner:"",materials:"Energizer: Dumb Charades — Team Edition\nInterns act out movie names, emotions, office situations, or support-related words without speaking while their team guesses within the time limit.\nLearning: Improves teamwork, confidence, observation, and non-verbal communication skills."},{time:"11:30 am - 11:45 am",agenda:"Break",brief:"",owner:"",materials:""},{time:"11:45 am - 1:00 pm",agenda:"Revision of CRM",brief:"• Chat - QR Section\n• Program & Free Program Members – Detailed Understanding",owner:"Charudatta",materials:""},{time:"1:00 pm - 2:00 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"2:00 pm - 3:00 pm",agenda:"Revision of Payments",brief:"• Payment Process Overview\n• Failed Payment Scenarios\n• Payment Forms\n• Payment Screenshot Identification & Verification",owner:"Charudatta",materials:""},{time:"3:00 pm - 3:15 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"3:15 pm - 3:45 pm",agenda:"Doubt Resolution",brief:"• Open Q&A Session for Doubts, Questions & Issue Resolution",owner:"Charudatta / Dipti",materials:""},{time:"3:35 pm - 4:30 pm",agenda:"Energizer",brief:"Team Coordination Challenge\nRandom group formation activity where interns are assigned numbers and grouped dynamically (2, 5, etc.). Each group balances a pen using only fingers in a circular formation and moves to a finish line within a time limit.\nLearning/Outcome: Builds teamwork, coordination, communication, and focus through collaborative execution.",owner:"",materials:"Feelings Thermometer\nA large thermometer is drawn on chart paper or the whiteboard with 5 levels from bottom to top — Overwhelmed, Managing, Comfortable, Confident, Ready. Used as a daily check-in throughout training."},{time:"4:30 pm - 4:40 pm",agenda:"Task Assignment & Session Closer",brief:"• Payment Scenario Exploration Task (with mentors) & QR references\n• PDF Revision (all materials covered so far)",owner:"Dipti",materials:""},{time:"4:40 pm - 5:20 pm",agenda:"Sitting with Mentor",brief:"• Hands-on Observation with Evening Mentors",owner:"OJT Leads",materials:""},{time:"5:20 pm - 5:30 pm",agenda:"Activity with Team",brief:"• Fun Dance Activity with Evening Team Members",owner:"",materials:""},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:7,weekday:"Sunday",label:"Day 7 — Sunday (Day Off)",topic:"Day Off",isDayOff:true,sessions:[{time:"All day",agenda:"Day Off",brief:"Rest day — no scheduled training sessions.",owner:"",materials:""}]},
+      {dayNumber:8,weekday:"Monday",label:"Day 8 — Monday",topic:"Link Issues & Resolution + Soft Skills (Module 2)",sessions:[{time:"9:30 am - 10:30 am",agenda:"On the Floor — Practical Hands On",brief:"",owner:"OJT Leads",materials:""},{time:"10:30 am - 10:45 am",agenda:"Start of Classroom Training",brief:"• Welcome & Day 7 Feedback\n• Casual Interaction\n• Yoga Follow-up",owner:"Charudatta",materials:""},{time:"10:45 am - 11:15 am",agenda:"Q&A",brief:"• Trainer Recall Questions (Interns to Answer)",owner:"Charudatta",materials:""},{time:"11:15 am - 1:00 pm",agenda:"Link & Bug Issues",brief:"• Link & Bug Issue Session\n• Types of Issues & Troubleshooting Steps\n• Escalation Process & Guidelines",owner:"Charudatta",materials:""},{time:"1:00 pm - 1:45 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"1:45 pm - 2:30 pm",agenda:"Link Issue Form",brief:"• Live Demo of Form Filling\n• When & Which Cases to Fill",owner:"Charudatta",materials:""},{time:"2:30 pm - 4:00 pm",agenda:"Soft Skills — II",brief:"Empathy that Delights\n• What Makes Habuild Support Different\n• Active Listening Through Chat\n• Turning Service Moments into Delightful Experiences",owner:"Charudatta",materials:""},{time:"4:00 pm - 4:15 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"4:15 pm - 4:45 pm",agenda:"Energizer",brief:"Chits Activity\nWrite 5 positive qualities about people around based on your observation.",owner:"Charudatta",materials:""},{time:"4:45 pm - 4:55 pm",agenda:"Task",brief:"• List all internal forms & one use of each (with mentor guidance)\n• Prepare one issue & solution to explain in the next day's session",owner:"Dipti",materials:""},{time:"4:55 pm - 5:30 pm",agenda:"On Floor",brief:"• Hands-on System with Evening Mentors\n• Fun Dance Activity with Evening Team Members",owner:"Evening Team",materials:"https://forms.gle/AjzYzuSR13gY1A5a9"},{time:"3:00 pm - 3:45 pm",agenda:"Energizer",brief:"Number & Action Game\nEach number was assigned a specific action (e.g., 1 - clap, 2 - jump, etc.). Teams performed based on the announced number, testing their reaction time.\nInterns' Learnings: Attentiveness, Keen listening, Presence of mind, Fast coordination",owner:"",materials:"",note:"Overlapping time slot — included as separate session per source schedule."},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:9,weekday:"Tuesday",label:"Day 9 — Tuesday",topic:"QR Training Session",sessions:[{time:"9:30 am - 10:00 am",agenda:"Sitting with Mentor",brief:"Sitting with Morning mentors for Hands-on observation",owner:"OJT Leads",materials:""},{time:"10:00 am - 11:30 am",agenda:"Link Issue QRs",brief:"• Link Issue QRs – Scenarios, Usage & Handling",owner:"Charudatta",materials:""},{time:"11:30 am - 11:45 am",agenda:"Dept Intro",brief:"• Department Lead Introduction ~ QA",owner:"Payal",materials:""},{time:"11:45 am - 12:30 pm",agenda:"PKT",brief:"Link and session issue QR + Review",owner:"",materials:"Link Issue Test https://forms.gle/Q4CUPSzAbTqQoZnq6"},{time:"12:30 pm - 1:00 pm",agenda:"Q&A Activity",brief:"Two teams take turns asking questions based on topics covered so far, while the other team answers.",owner:"Charudatta",materials:""},{time:"1:00 pm - 1:45 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"1:45 pm - 2:30 pm",agenda:"General Talk",brief:"• Feedback Check\n• Floor Experience Discussion\n• Mentor Feedback Review",owner:"Charudatta / Dipti",materials:""},{time:"2:30 pm - 4:00 pm",agenda:"Remaining QRs",brief:"Remaining Commonly Used QRs\n\n• Paid vs Free Session QRs\n• Pause & Other Frequently Used QRs\n• Usage, Scenarios & Response Guidelines",owner:"Charudatta",materials:"Walk in Member's Shoes\nEach group receives a member persona or emotional response and discusses what kind of support, tone, and communication that member would need.\nBuilds empathy, emotional understanding, and perspective-based communication."},{time:"4:00 pm - 4:15 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"4:15 pm - 4:45 pm",agenda:"Energizer",brief:"Draw the Song\nDivide interns into 2 teams. One team gives a song name to the opposite team. One member draws clues related to the song using only images, symbols, or shapes while their team guesses the song within the time limit 😄\nLearning: Builds teamwork, creativity, quick thinking, communication, and interpretation skills.",owner:"",materials:""},{time:"4:40 pm - 4:45 pm",agenda:"Task Assignment",brief:"• Review all QRs & Note Down Doubts\n• List Internal Forms & One Use of Each (with mentor guidance)\n• Prepare One Issue & Its Solution for the Next Session",owner:"",materials:""},{time:"4:45 pm - 5:20 pm",agenda:"On Floor Activity",brief:"Sitting with evening mentors for Hands-on observation",owner:"OJT Leads",materials:""},{time:"5:20 pm - 5:30 pm",agenda:"Activity with Team",brief:"Fun dance activity with evening team members",owner:"",materials:""},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:10,weekday:"Wednesday",label:"Day 10 — Wednesday",topic:"Forms Training Session",sessions:[{time:"9:30 am - 10:00 am",agenda:"On Floor Activity",brief:"• Practical Hands-on with Morning Mentors",owner:"OJT Leads",materials:""},{time:"10:00 am - 10:50 am",agenda:"Hear Out Interns",brief:"• QR Doubt Clarification\n• Intern-Led QR Explanation & Discussion",owner:"",materials:""},{time:"10:50 am - 11:15 am",agenda:"PKT & Review",brief:"Remaining QR PKT & Review",owner:"Dipti",materials:""},{time:"11:00 am - 11:45 am",agenda:"Habuild Program Details",brief:"Events Overview\n• Types of Events & Expert Names\n• Experts, Duration & Eligibility\n• Escalation Scenarios & Handling",owner:"Charudatta",materials:""},{time:"11:45 am - 12:15 pm",agenda:"YQ Form",brief:"• Yoga Query Form – Live Demo",owner:"Charudatta",materials:""},{time:"1:00 pm - 1:45 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"1:45 pm - 2:00 pm",agenda:"Intro of Dept Lead",brief:"• Introduction of Yoga/Physio Dept Lead",owner:"Aman & Harshalata",materials:""},{time:"2:00 pm - 2:45 pm",agenda:"Energizer",brief:"Chinese Whisper\nWhispers a sentence (funny or informative) to the first participant. That participant then whispers the same message to the next person, and so on, until it reaches the last participant. The last participant says the message out loud.\nEX: The manager's coffee attended more meetings than the manager.",owner:"",materials:""},{time:"2:45 pm - 4:00 pm",agenda:"Remaining Forms",brief:"• Forms Overview – Purpose, Usage, Scenarios & Process\n• Live Demo: DM Form, Event Submission Form & Copyright Issue Form",owner:"",materials:""},{time:"4:00 pm - 4:15 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"4:15 pm - 5:30 pm",agenda:"Sitting with Mentor",brief:"Sitting with evening mentors for Hands-on observation",owner:"OJT Leads",materials:""},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:11,weekday:"Thursday",label:"Day 11 — Thursday",topic:"Soft Skills (Module 3) + Final Recap & Q&A",sessions:[{time:"9:30 am - 10:00 am",agenda:"Follow Up",brief:"Welcome interns on day 11 — take feedback of day 10 along with chill talk to make comfortable atmosphere",owner:"",materials:""},{time:"10:00 am - 11:40 am",agenda:"Soft Skill — III",brief:"Own the Member Experience\nFirst-contact resolution mindset\nTaking ownership of member concerns\nManaging multiple chats effectively\nBalancing speed with service quality",owner:"Charudatta",materials:""},{time:"11:40 am - 12:00 pm",agenda:"Leads Intro",brief:"Introduction of department Lead + brief explanation of Calling etiquette + Q&A (Calling)",owner:"Safreen",materials:""},{time:"12:00 pm - 1:00 pm",agenda:"Q&A",brief:"• Interactive Q&A with Interns",owner:"Charudatta / Dipti",materials:""},{time:"1:00 pm - 1:45 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"1:45 pm - 3:30 pm",agenda:"QC Session",brief:"• Chat Evaluation Parameters & Quality Guidelines\n• Chat Quality Check\n• Chat Handling Process Overview\n• Do's & Don'ts in Chat Communication",owner:"Rakesh",materials:""},{time:"3:30 pm - 3:50 pm",agenda:"Intro of Department Lead",brief:"Introduction of department Lead + brief explanation of session's team's work + Q&A - Sanovar",owner:"Sanovar",materials:""},{time:"3:50 pm - 4:00 pm",agenda:"Stretching Break",brief:"",owner:"",materials:""},{time:"4:00 pm - 4:15 pm",agenda:"Break",brief:"",owner:"",materials:""},{time:"4:15 pm - 5:00 pm",agenda:"Energizer",brief:"• Team-Based Q&A Activity – Two Teams Exchange Questions to Clarify Doubts and Strengthen Understanding",owner:"",materials:"Circle Performance Activity\nInterns sat in a circle, they were assigned numbers, and had to perform an act suggested by peers when their number was called. Like: act as Daya Ben, news reporter etc.\nInterns' Learnings: Creativity, Adaptability, Quick thinking, Fun engagement and breaking comfort zones"},{time:"5:00 pm - 5:20 pm",agenda:"Task Assignment & Session Closer",brief:"• Hit the Floor: Get doubts clarified directly from mentors\n• For difficult topics, conduct live system demonstrations\n• Final prep for test.",owner:"Dipti",materials:""},{time:"5:20 pm - 5:30 pm",agenda:"Activity with Team",brief:"Fun dance activity with evening team members",owner:"",materials:""},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]},
+      {dayNumber:12,weekday:"Friday",label:"Day 12 — Friday",topic:"Final Assessment, Feedback & Fun Activities",sessions:[{time:"9:30 am - 10:15 am",agenda:"Chill",brief:"Welcome interns on day 12 — take feedback of day 11 along with chill talk to make comfortable atmosphere",owner:"",materials:""},{time:"10:15 am - 11:15 am",agenda:"Doubts Resolution",brief:"• Review PPT Content\n• Doubt Resolution Session with Interns",owner:"",materials:""},{time:"11:15 am - 12:30 pm",agenda:"Assessment",brief:"Final Training Assessment",owner:"",materials:""},{time:"12:30 pm - 1:00 pm",agenda:"Assessment",brief:"English & Aptitude Assessment",owner:"",materials:""},{time:"1:00 pm - 2:00 pm",agenda:"Lunch Break",brief:"",owner:"",materials:""},{time:"2:00 pm - 2:30 pm",agenda:"Short Feedback Session",brief:"Meraj gives feedback to each individual",owner:"Meraj",materials:""},{time:"3:00 pm - 5:00 pm",agenda:"Fun Farewell",brief:"Number & Action Game\nEach number was assigned a specific action (e.g., 1 - clap, 2 - jump, etc.). Teams performed based on the announced number, testing their reaction time.\nInterns' Learnings: Attentiveness, Keen listening, Presence of mind, Fast coordination",owner:"Dipti",materials:"Back Appreciation Sheet\nEach intern has a blank sheet taped to their back with their name on it. Everyone walks around the room and writes one genuine specific thing they noticed about each person during training. After 15 minutes, interns remove their sheet and read it privately.\nLearning / Outcome: Interns leave training with written proof of their strengths observed by their own peers.\n\nTime Capsule Letter — (Return & Read)\nOn the last day of training, the sealed envelopes are returned to each intern. They read their own letter privately — and meet the version of themselves who wrote it on Day 1.\n\nThe Trust Walk\nOne blindfolded teammate depends completely on others' instructions.\nLearning: Customers trust support the same way blindfolded people trust directions. Good support is not speaking more — it's guiding clearly.\n\nOne Month Letter\nEach intern writes a second letter — this time to the version of themselves a month from now. Sealed and returned on Certification Day.\n\nBalloon Balance Challenge\nTeams must keep balloon in air continuously while answering support questions and solving scenarios. If balloon falls → restart!\nLearning: Multitasking, staying calm under pressure, attention"},{time:"5:00 pm - 5:30 pm",agenda:"OJT Instructions + Session Closure",brief:"Asked OJT expectation to interns for themselves and with chill talk closed the last classroom training session",owner:"Dipti",materials:""},{time:"5:30 pm",agenda:"Training Closer",brief:"",owner:"",materials:""}]}
+    ]
+  };
+
+  // ── App Logic ──
+  (function () {
+    "use strict";
+    const URL_REGEX = /https?:\/\/[^\s\t"'<>]+/gi;
+    const BREAK_KEYWORDS = /\b(break|lunch|yoga break|yoga nidra|stretching|day off|training closer|lunch break)\b/i;
+    const ACTIVITY_KEYWORDS = /\b(energizer|activity|fun dance|fun fare|dumb charades|balloon|chits|dance|game|two truths|mix move|learning activity|speak & share|story formation|chinese whisper|circle performance|trust walk|balloon balance|number & action|reach beyond|find the leader|comfort spectrum|team coordination|draw the song|walk in member|complaint upgrade|back appreciation|time capsule|one month letter)\b/i;
+
+    function classifySession(session) {
+      const haystack = [session.agenda, session.brief, session.materials].join(" ");
+      if (BREAK_KEYWORDS.test(haystack)) return "break";
+      if (ACTIVITY_KEYWORDS.test(haystack)) return "activity";
+      return "topic";
+    }
+
+    function extractUrls(text) {
+      if (!text) return [];
+      const matches = text.match(URL_REGEX) || [];
+      return [...new Set(matches.map(u => u.replace(/[.,;)]+$/, "")))];
+    }
+
+    function stripUrls(text) {
+      if (!text) return "";
+      return text.replace(URL_REGEX, "").replace(/\t+/g, " ").replace(/\s{2,}/g, " ").trim();
+    }
+
+    function linkLabel(url) {
+      try {
+        const host = new URL(url).hostname.replace("www.", "");
+        if (host.includes("forms.gle")) return "Google Form";
+        if (host.includes("canva.link")) return "Canva Deck";
+        if (host.includes("drive.google")) return "Google Drive";
+        return host;
+      } catch { return "Link"; }
+    }
+
+    function linkIcon(url) {
+      if (/forms\.gle/i.test(url)) return "📋";
+      if (/canva\.link/i.test(url)) return "📄";
+      if (/drive\.google/i.test(url)) return "🔗";
+      return "🔗";
+    }
+
+    function linkClass(url) {
+      if (/forms\.gle/i.test(url)) return "link-chip--forms";
+      if (/canva\.link/i.test(url)) return "link-chip--canva";
+      if (/drive\.google/i.test(url)) return "link-chip--drive";
+      return "link-chip--url";
+    }
+
+    function typeIcon(type) {
+      if (type === "break") return "☕";
+      if (type === "activity") return "⚡";
+      return "📚";
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function renderLinkChips(text) {
+      const urls = extractUrls(text);
+      if (!urls.length) return "";
+      return '<div class="link-chips">' + urls.map(url =>
+        '<a class="link-chip ' + linkClass(url) + '" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + linkIcon(url) + " " + escapeHtml(linkLabel(url)) + "</a>"
+      ).join("") + "</div>";
+    }
+
+    function renderMaterials(session) {
+      const combined = [session.materials, session.brief].filter(Boolean).join("\n");
+      const urls = extractUrls(combined);
+      const cleaned = stripUrls(session.materials || "");
+      if (!cleaned && !urls.length) return "";
+      let html = '<div class="session-materials">';
+      html += '<div class="materials-label">📄 Materials</div>';
+      if (cleaned) html += '<p class="materials-text">' + escapeHtml(cleaned) + "</p>";
+      html += renderLinkChips(combined);
+      html += "</div>";
+      return html;
+    }
+
+    function renderSessionCard(session) {
+      const type = classifySession(session);
+      const icon = typeIcon(type);
+      let html = '<article class="session-card session-card--' + type + '">';
+      html += '<div class="session-time"><span class="session-type-icon">' + icon + "</span>" + escapeHtml(session.time || "—") + "</div>";
+      html += '<h3 class="session-agenda">' + escapeHtml(session.agenda || "Session") + "</h3>";
+      if (session.note) html += '<p class="session-note">' + escapeHtml(session.note) + "</p>";
+      if (session.brief) {
+        const briefClean = stripUrls(session.brief);
+        if (briefClean) html += '<p class="session-brief">' + escapeHtml(briefClean) + "</p>";
+      }
+      if (session.owner) html += '<span class="session-owner">👤 ' + escapeHtml(session.owner) + "</span>";
+      html += renderMaterials(session);
+      html += "</article>";
+      return html;
+    }
+
+    function dayProgress(sessions) {
+      const learning = sessions.filter(s => classifySession(s) === "topic");
+      const total = sessions.filter(s => classifySession(s) !== "break" && !/training closer/i.test(s.agenda));
+      const pct = total.length ? Math.round((learning.length / total.length) * 100) : 0;
+      return { learning: learning.length, total: total.length, pct };
+    }
+
+    function renderDayNav(days) {
+      const nav = document.getElementById("day-nav-links");
+      nav.innerHTML = days.map(day =>
+        '<a class="day-nav-link' + (day.isDayOff ? " is-day-off" : "") + '" href="#day-' + day.dayNumber + '" data-day="' + day.dayNumber + '">D' + day.dayNumber + (day.isDayOff ? " ☀" : "") + "</a>"
+      ).join("");
+    }
+
+    function renderHeaderStats(days) {
+      const totalSessions = days.reduce((n, d) => n + d.sessions.length, 0);
+      document.getElementById("header-stats").innerHTML =
+        '<span class="stat-pill"><strong>' + days.length + '</strong> days</span>' +
+        '<span class="stat-pill"><strong>' + totalSessions + '</strong> sessions</span>';
+      
+      // Render hero stats
+      const heroStats = document.getElementById("hero-stats");
+      if (heroStats) {
+        heroStats.innerHTML =
+          '<span class="hero-stat"><strong>' + days.length + '</strong> Days</span>' +
+          '<span class="hero-stat"><strong>' + totalSessions + '</strong> Sessions</span>' +
+          '<span class="hero-stat"><strong>' + days.filter(d => !d.isDayOff).length + '</strong> Training Days</span>';
+      }
+    }
+
+    function renderSchedule(days) {
+      const root = document.getElementById("schedule-root");
+      root.innerHTML = days.map((day, index) => {
+        const open = index === 0 ? " is-open" : "";
+        const progress = dayProgress(day.sessions);
+
+        if (day.isDayOff) {
+          return '<section class="day-section is-day-off' + open + '" id="day-' + day.dayNumber + '" data-day="' + day.dayNumber + '">' +
+            '<button class="day-header" type="button" aria-expanded="' + (index === 0) + '" aria-controls="day-body-' + day.dayNumber + '">' +
+            '<div class="day-header-left"><div class="day-number-badge">D' + day.dayNumber + '</div><div class="day-header-text"><h2 class="day-title">Day ' + day.dayNumber + ' <span class="day-weekday">· ' + escapeHtml(day.weekday) + '</span></h2>' + (day.topic ? '<div class="day-topic">' + escapeHtml(day.topic) + '</div>' : '') + '<div class="day-meta">Rest day</div></div></div>' +
+            '<div class="day-header-right"><span class="chevron" aria-hidden="true">▼</span></div></button>' +
+            '<div class="day-body" id="day-body-' + day.dayNumber + '"><div class="day-off-card"><div class="day-off-icon">☀️</div><h3>Day Off</h3><p>No scheduled training sessions. Recharge and prepare for Week 2.</p></div></div></section>';
+        }
+
+        const cards = day.sessions.map(renderSessionCard).join("");
+        return '<section class="day-section' + open + '" id="day-' + day.dayNumber + '" data-day="' + day.dayNumber + '">' +
+          '<button class="day-header" type="button" aria-expanded="' + (index === 0) + '" aria-controls="day-body-' + day.dayNumber + '">' +
+          '<div class="day-header-left"><div class="day-number-badge">D' + day.dayNumber + '</div><div class="day-header-text"><h2 class="day-title">Day ' + day.dayNumber + ' <span class="day-weekday">· ' + escapeHtml(day.weekday) + '</span></h2>' + (day.topic ? '<div class="day-topic">' + escapeHtml(day.topic) + '</div>' : '') + '<div class="day-meta">' + day.sessions.length + ' sessions</div></div></div>' +
+          '<div class="day-header-right"><div class="progress-wrap"><span class="progress-label">' + progress.learning + ' topics</span><div class="progress-bar" role="progressbar" aria-valuenow="' + progress.pct + '" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:' + progress.pct + '%"></div></div></div><span class="chevron" aria-hidden="true">▼</span></div></button>' +
+          '<div class="day-body" id="day-body-' + day.dayNumber + '"><div class="sessions-grid">' + cards + '</div></div></section>';
+      }).join("");
+    }
+
+    function bindAccordion() {
+      document.querySelectorAll(".day-header").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const section = btn.closest(".day-section");
+          const isOpen = section.classList.contains("is-open");
+          section.classList.toggle("is-open", !isOpen);
+          btn.setAttribute("aria-expanded", String(!isOpen));
+        });
+      });
+    }
+
+    function bindNavHighlight() {
+      const links = document.querySelectorAll(".day-nav-link");
+      const sections = document.querySelectorAll(".day-section");
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id.replace("day-", "");
+            links.forEach(link => link.classList.toggle("is-active", link.dataset.day === id));
+          }
+        });
+      }, { rootMargin: "-40% 0px -50% 0px", threshold: 0 });
+      sections.forEach(s => observer.observe(s));
+    }
+
+    function init() {
+      const { days } = TRAINING_SCHEDULE;
+      renderHeaderStats(days);
+      renderDayNav(days);
+      renderSchedule(days);
+      bindAccordion();
+      bindNavHighlight();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+  </script>
+
+</body>
+</html>
